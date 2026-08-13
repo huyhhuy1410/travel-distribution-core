@@ -3,8 +3,8 @@
 > **High-Reliability B2B Travel Ticket Distribution & Ledger Engine**  
 > *A concurrency-safe Laravel 12 RESTful API featuring pessimistic database locking, double-entry wallet ledgering, and Redis-backed payment idempotency.*
 
-[![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
-[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
 [![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://mysql.com)
 [![Redis](https://img.shields.io/badge/Redis-Cache%20%26%20Locks-DC382D?style=flat-square&logo=redis&logoColor=white)](https://redis.io)
 
