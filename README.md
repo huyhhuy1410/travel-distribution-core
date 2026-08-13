@@ -205,6 +205,12 @@ travel-distribution-core/
 
 ---
 
+## 🤝 Contributing
+
+Contributions, bug reports, and feature proposals are welcome! Feel free to open an issue or submit a Pull Request.
+
+---
+
 ## 📄 License & Provenance Notice
 
 This repository is an **independent open-source project** created by Vo Quang Huy for technical demonstration purposes. It does not contain any proprietary source code, confidential business data, or credentials from third-party employers.
