@@ -176,6 +176,26 @@ The repository contains automated **PHPUnit** test suites verifying pessimistic 
 
 ---
 
+## 📂 Repository Directory Layout
+
+```text
+travel-distribution-core/
+├── app/
+│   ├── Console/Commands/  # Artisan sync commands (tickets:sync)
+│   ├── Http/Controllers/  # Auth, Order, & Payment Webhook controllers
+│   ├── Models/            # User, Ticket, Order, Wallet, Transaction models
+│   └── Services/          # Ledger engine, commission logic & Redis lock handlers
+├── database/
+│   ├── migrations/        # Tables for tickets, orders, wallets, & transactions
+│   └── seeders/           # Default F0/F1/F2 test users & ticket inventory
+├── routes/
+│   └── api.php            # REST API endpoints & Sanctum auth routes
+└── tests/
+    └── Feature/           # PHPUnit feature tests for locks & idempotency
+```
+
+---
+
 ## 🛡️ Security & Reliability Architecture
 
 * **Transaction Safety**: All multi-table balance and inventory updates are wrapped inside `DB::transaction()` blocks.
