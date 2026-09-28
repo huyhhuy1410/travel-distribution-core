@@ -1,7 +1,7 @@
-# Travel Distribution Core (Laravel 12 Backend API)
+# Travel Distribution Core (Laravel 13 Backend API)
 
 > **High-Reliability B2B Travel Ticket Distribution & Ledger Engine**  
-> *A concurrency-safe Laravel 12 RESTful API featuring pessimistic database locking, double-entry wallet ledgering, and Redis-backed payment idempotency.*
+> *A Laravel 13 RESTful API featuring pessimistic database locking, a signed single-entry wallet ledger, and Redis-backed payment idempotency.*
 
 [![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
 [![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
@@ -16,7 +16,7 @@ This project is an **independent technical rearchitecture** inspired by real-wor
 
 **Travel Distribution Core** solves these critical transactional challenges by implementing:
 1. **Pessimistic Database Locking (`SELECT ... FOR UPDATE`)**: Atomically locks ticket stock and wallet rows during checkout.
-2. **Double-Entry Wallet & Commission Ledger**: Enforces financial balance integrity for multi-tier collaborators (F1/F2 referral tiers).
+2. **Signed Wallet & Commission Ledger**: Records every credit and debit as a signed entry (`+` credit, `-` debit) on a wallet, with commissions credited down two referral tiers (F1 5%, F2 2%). This is a signed single-entry ledger, not a double-entry one.
 3. **Redis Payment Webhook Idempotency**: Prevents duplicate bank notifications from causing double payouts.
 4. **Integration Boundary**: Designed to pair seamlessly with [`ticket-realtime-hub`](../ticket-realtime-hub/) for real-time WebSocket seat-map holds.
 
@@ -24,7 +24,7 @@ This project is an **independent technical rearchitecture** inspired by real-wor
 
 ## 📐 System Architecture & Integration Flow
 
-The sequence diagram below demonstrates the end-to-end transactional flow between **Travel Distribution Core** (Laravel 12), **Redis Cache/Locks**, and the companion **Ticket Real-time Hub** (Node.js/Socket.io):
+The sequence diagram below demonstrates the end-to-end transactional flow between **Travel Distribution Core** (Laravel 13), **Redis Cache/Locks**, and the companion **Ticket Real-time Hub** (Node.js/Socket.io):
 
 ```mermaid
 sequenceDiagram
@@ -214,3 +214,16 @@ Contributions, bug reports, and feature proposals are welcome! Feel free to open
 ## 📄 License & Provenance Notice
 
 This repository is an **independent open-source project** created by Vo Quang Huy for technical demonstration purposes. It does not contain any proprietary source code, confidential business data, or credentials from third-party employers.
+
+---
+
+## ⚠️ Known Limitations
+
+These are open items, not hidden behaviour. They are listed so a reviewer does not have to read the code to find them.
+
+* **Single-entry ledger, not double-entry.** The `transactions` table stores one signed `amount` per row (`+` credit, `-` debit) against a wallet. There is no paired debit/credit posting across two accounts, no trial-balance check, and no period close. Wallet integrity is enforced by `lockForUpdate()` on the wallet row inside the transaction, not by the ledger being double-entry.
+* **The webhook idempotency marker is a Redis cache, not a durable guard.** `payment_processed:<transaction_id>` is written with a 60-second TTL while processing and then extended to 24 hours on completion. If Redis is flushed or the key expires, the same webhook will be processed again. A unique constraint on `transaction_id` in a `payment_transactions` table would make the guard durable.
+* **The payment webhook is unauthenticated.** `POST /api/webhooks/payment` accepts `{transaction_id, order_id, amount}` from any caller. There is no HMAC signature, no shared secret, and no IP allow-list, so anyone who can reach the endpoint can mark an order as paid. In a real deployment this endpoint must be authenticated by the bank or payment provider.
+* **The webhook does not verify the amount against the order.** It trusts the `amount` in the payload for logging; the order total is not re-checked before `paid` is set.
+* **Commission rates are hard-coded** as `0.05` and `0.02` in `OrderService` rather than being configuration.
+* **The test suite is a single feature test** (`OrderFlowTest::test_complete_order_checkout_webhook_and_idempotency_flow`) plus the default Laravel example test. It covers the happy path and webhook replay; it does not cover concurrent order attempts, insufficient-balance races, or rollback on a mid-transaction failure.
